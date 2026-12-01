@@ -65,17 +65,19 @@ def ap(b,mv):
  if pc==3 and r==0:b[path[-1]]=4
 P=[0,0,2,4,6,8,10,12]+[0]*24
 def ev(b,sd):
- w=bb=0
+ w=bb=0;wm=bm=0
  for s in range(32):
   p=b[s]
   if p==0:continue
   r=s//4
-  if p==1:bb+=100+P[r]
+  if p==1:bb+=100+P[r];bm+=1
   elif p==2:bb+=140
-  elif p==3:w+=100+P[7-r]
+  elif p==3:w+=100+P[7-r];wm+=1
   elif p==4:w+=140
- return w-bb if sd==1 else bb-w
-TT={};LIM=120000;N=0
+ d=w-bb+(wm-bm)*8
+ return d if sd==1 else -d
+TT={};LIM=35000;N=0
+def key(b,sd):return (tuple(b),sd)
 def ng(b,sd,d,a,be):
  global N
  N+=1
@@ -83,37 +85,36 @@ def ng(b,sd,d,a,be):
  if N>LIM:return ev(b,sd),None
  mv=gen(b,sd)
  if not mv:return -100000,None
- key=(tuple(b),sd);bm=TT.get(key)
- if bm and bm in mv:mv.remove(bm);mv.insert(0,bm)
+ tm=TT.get(key(b,sd))
+ if tm and tm in mv:mv.remove(tm);mv.insert(0,tm)
+ caps=[x for x in mv if x[1]];qui=[x for x in mv if not x[1]];mv=caps+qui
  best=-999999;rb=None
- for m in mv:
-  nb=b[:];ap(nb,m);v,_=ng(nb,1-sd,d-1,-be,-a);v=-v
-  if v>best:best=v;rb=m
+ for m2 in mv:
+  nb=b[:];ap(nb,m2);v,_=ng(nb,1-sd,d-1,-be,-a);v=-v
+  if v>best:best=v;rb=m2
   if v>a:a=v
   if a>=be:break
- TT[key]=rb;return best,rb
+ TT[key(b,sd)]=rb;return best,rb
 def qu(b,sd,a,be):
  v=ev(b,sd)
  if v>=be:return be,None
  if v>a:a=v
  mv=[x for x in gen(b,sd) if x[1]]
  if not mv:return a,None
- bm=TT.get((tuple(b),sd))
- if bm and bm in mv:mv.remove(bm);mv.insert(0,bm)
  best=a;rb=None
  for m in mv:
   nb=b[:];ap(nb,m);nv,_=qu(nb,1-sd,-be,-a);nv=-nv
   if nv>best:best=nv;rb=m
   if nv>a:a=nv
   if a>=be:break
- TT[(tuple(b),sd)]=rb;return best,rb
+ return best,rb
 def think(b,sd):
- global N;bm=None
- for d in range(1,9):
+ global N;rb=None
+ for d in range(1,10):
   N=0;v,m=ng(b,sd,d,-999999,999999)
-  if m is not None:bm=m
+  if m is not None:rb=m
   if N>=LIM:break
- return bm
+ return rb
 def post(p,bo):
  req=urllib.request.Request(E+p,data=json.dumps(bo).encode(),headers={"content-type":"application/json"})
  try:
