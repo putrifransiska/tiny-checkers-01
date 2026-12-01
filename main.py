@@ -7,14 +7,14 @@ def gen(b,sd):
  caps=[];m=[]
  for s in range(32):
   p=b[s]
-  if p==0 or ((sd==0)!=(p in (1,2))):continue
+  if p==0 or((sd==0)!=(p in (1,2))):continue
   k=p in (2,4);r=s//4;f=(s%4)*2+(r%2)
   ds=D if k else ((D[2],D[3]) if sd==0 else (D[0],D[1]))
   for df,dr in ds:
    f2=f+df;r2=r+dr
    if not(0<=f2<=7 and 0<=r2<=7):continue
    mid=idx(f2,r2);mm=b[mid]
-   if mm==0 or ((sd==0)!=(mm in (3,4))):continue
+   if mm==0 or((sd==0)!=(mm in (3,4))):continue
    f3=f+2*df;r3=r+2*dr
    if not(0<=f3<=7 and 0<=r3<=7):continue
    to=idx(f3,r3)
@@ -76,7 +76,7 @@ def ev(b,sd):
   elif p==4:w+=140;wk+=1
  d=w-bb+(wm-bm)*6+(wk-bk)*12
  return d if sd==1 else -d
-TT={};LIM=100000;N=0
+TT={};LIM=90000;N=0
 def key(b,sd):return (tuple(b),sd)
 def ng(b,sd,d,a,be):
  global N
